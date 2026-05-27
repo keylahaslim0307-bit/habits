@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.email is string && data.email.size() <= 256
+          && data.xp is int && data.xp >= 0
+          && data.crystals is int && data.crystals >= 0
+          && data.perfectDaysCount is int && data.perfectDaysCount >= 0
+          && data.bestStreak is int && data.bestStreak >= 0
+          && data.currentStreakCount is int && data.currentStreakCount >= 0
+          && (data.activeCosmetic == null || (data.activeCosmetic is string && data.activeCosmetic.size() <= 128))
+          && data.unlockedSkins is list
+          && data.activeTheme is string && (data.activeTheme == 'dark' || data.activeTheme == 'papyrus')
+          && data.isAnubisBoostActive is bool
+          && (data.anubisBoostExpiresAt == null || data.anubisBoostExpiresAt is int)
+          && data.hasScarabShield is bool
+          && data.hasEyeOfHorusBadge is bool
+          && data.lastActiveDate is string && data.lastActiveDate.size() <= 32
+          && data.levelNum is int && data.levelNum >= 1
+          && data.aiFeatureStates is map;
+    }
+
+    function isValidHabit(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.name is string && data.name.size() <= 256
+          && data.category is string && (data.category == 'Health' || data.category == 'Mind' || data.category == 'Skills')
+          && data.difficulty is string && (data.difficulty == 'Easy' || data.difficulty == 'Medium' || data.difficulty == 'Hard')
+          && data.xpReward is int && data.xpReward >= 0
+          && data.crystalReward is int && data.crystalReward >= 0
+          && data.specialCondition is string && data.specialCondition.size() <= 256
+          && data.streak is int && data.streak >= 0
+          && data.completedToday is bool
+          && data.history is map;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidUserProfile(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'xp', 'crystals', 'perfectDaysCount', 'bestStreak', 'currentStreakCount',
+          'activeCosmetic', 'unlockedSkins', 'activeTheme', 'isAnubisBoostActive',
+          'anubisBoostExpiresAt', 'hasScarabShield', 'hasEyeOfHorusBadge', 'lastActiveDate',
+          'levelNum', 'aiFeatureStates'
+        ])
+      );
+      allow delete: if false;
+
+      match /habits/{habitId} {
+        allow get: if isSignedIn() && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+        allow create: if isSignedIn() && isOwner(userId) && isValidHabit(incoming());
+        allow update: if isSignedIn() && isOwner(userId) && isValidHabit(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'id', 'name', 'category', 'difficulty', 'xpReward', 'crystalReward',
+            'specialCondition', 'streak', 'completedToday', 'history'
+          ])
+        );
+        allow delete: if false;
+      }
+    }
+  }
+}

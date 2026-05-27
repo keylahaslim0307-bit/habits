@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "UserProfile",
+      "description": "The user profile data tracking overall progression, currency, and custom themes or cosmetics.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "xp": { "type": "integer" },
+        "crystals": { "type": "integer" },
+        "perfectDaysCount": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "currentStreakCount": { "type": "integer" },
+        "activeCosmetic": { "type": "string" },
+        "unlockedSkins": { "type": "array" },
+        "activeTheme": { "type": "string" },
+        "isAnubisBoostActive": { "type": "boolean" },
+        "anubisBoostExpiresAt": { "type": "integer" },
+        "hasScarabShield": { "type": "boolean" },
+        "hasEyeOfHorusBadge": { "type": "boolean" },
+        "lastActiveDate": { "type": "string" },
+        "levelNum": { "type": "integer" },
+        "aiFeatureStates": { "type": "object" }
+      },
+      "required": ["email", "xp", "crystals", "perfectDaysCount", "bestStreak", "currentStreakCount", "activeTheme", "levelNum"]
+    },
+    "habit": {
+      "title": "Habit",
+      "description": "An individual habit representing a sacred pillar inside user's temple, with history and performance state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "xpReward": { "type": "integer" },
+        "crystalReward": { "type": "integer" },
+        "specialCondition": { "type": "string" },
+        "streak": { "type": "integer" },
+        "completedToday": { "type": "boolean" },
+        "history": { "type": "object" }
+      },
+      "required": ["id", "name", "category", "difficulty", "xpReward", "crystalReward", "streak", "completedToday"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "Root document for a Pharaoh's details."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": "habit",
+      "description": "Collection of habits representing the seeker's daily milestones."
+    }
+  }
+}

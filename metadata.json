@@ -1,0 +1,6 @@
+{
+  "name": "KhemetQuest: Rise of the Pharaoh",
+  "description": "Awaken your inner Pharaoh by mastering the 3 sacred pillars of Body, Spirit, and Knowledge in this 30-day Gamified Habit Tracker.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
